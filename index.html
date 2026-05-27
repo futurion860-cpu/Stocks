@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockWatch India</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e14;
+    --surface: #111820;
+    --surface2: #1a2330;
+    --border: #1f2d3d;
+    --accent: #00d4aa;
+    --accent2: #0099ff;
+    --up: #00c87a;
+    --down: #ff4d6a;
+    --text: #e8f0fe;
+    --muted: #5a7a96;
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .logo-mark svg { width: 18px; height: 18px; }
+
+  .logo-text {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .market-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--up);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── MAIN ── */
+  main { padding: 20px 16px; max-width: 900px; margin: 0 auto; }
+
+  /* ── SEARCH BAR ── */
+  .search-wrap {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .search-input-wrap {
+    flex: 1;
+    position: relative;
+  }
+
+  .search-input-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    width: 16px; height: 16px;
+  }
+
+  #symbolInput {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 11px 12px 11px 38px;
+    outline: none;
+    transition: border-color 0.2s;
+    text-transform: uppercase;
+  }
+
+  #symbolInput::placeholder { color: var(--muted); text-transform: none; }
+  #symbolInput:focus { border-color: var(--accent); }
+
+  .fetch-btn {
+    background: var(--accent);
+    color: #0a0e14;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 20px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+
+  .fetch-btn:hover { opacity: 0.85; }
+  .fetch-btn:active { transform: scale(0.97); }
+  .fetch-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── EXCHANGE TOGGLE ── */
+  .exchange-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .exch-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+  }
+
+  .exch-btn.active {
+    background: var(--surface2);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* ── LIVE RESULT CARD ── */
+  #resultCard {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 24px;
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+
+  #resultCard.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .result-ticker {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .result-name {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .result-exchange {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface2);
+    color: var(--accent2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+  }
+
+  .result-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .result-price {
+    font-family: var(--mono);
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -1px;
+  }
+
+  .result-change {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .result-change.up { background: rgba(0,200,122,0.12); color: var(--up); }
+  .result-change.down { background: rgba(255,77,106,0.12); color: var(--down); }
+
+  .result-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+  }
+
+  .meta-item {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .meta-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .meta-val {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    font-family: var(--mono);
+  }
+
+  .result-timestamp {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-top: 12px;
+    text-align: right;
+  }
+
+  /* ── ERROR CARD ── */
+  #errorCard {
+    display: none;
+    background: rgba(255,77,106,0.06);
+    border: 1px solid rgba(255,77,106,0.25);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--down);
+    font-family: var(--mono);
+  }
+
+  #errorCard.visible { display: block; }
+
+  /* ── WATCHLIST ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .add-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+  }
+
+  .add-btn:hover { background: rgba(0,212,170,0.08); }
+
+  .watchlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .wl-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+
+  .wl-card:hover { border-color: var(--accent); background: var(--surface2); }
+
+  .wl-card.loading { opacity: 0.6; pointer-events: none; }
+
+  .wl-ticker {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+
+  .wl-name {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wl-price {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .wl-price.placeholder { color: var(--muted); font-size: 13px; }
+
+  .wl-change {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .wl-change.up { color: var(--up); }
+  .wl-change.down { color: var(--down); }
+  .wl-change.neutral { color: var(--muted); }
+
+  .wl-remove {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 2px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .wl-card:hover .wl-remove { opacity: 1; }
+  .wl-remove:hover { color: var(--down); }
+
+  /* ── REFRESH ALL ── */
+  .refresh-all-btn {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+    margin-bottom: 32px;
+  }
+
+  .refresh-all-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 24px 16px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    border-top: 1px solid var(--border);
+    letter-spacing: 0.5px;
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ── SPINNER ── */
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .result-price { font-size: 28px; }
+    .watchlist-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 18 18" fill="none">
+        <polyline points="2,13 6,8 10,11 16,4" stroke="#0a0e14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="logo-text">Stock<span>Watch</span>.in</span>
+  </div>
+  <div class="market-status">
+    <div class="status-dot"></div>
+    <span id="marketLabel">NSE / BSE</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <div class="search-input-wrap">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="6.5" cy="6.5" r="4"/><path d="M11 11l3 3"/>
+      </svg>
+      <input id="symbolInput" type="text" placeholder="Enter symbol e.g. TCS, INFY, RELIANCE" autocomplete="off" />
+    </div>
+    <button class="fetch-btn" id="fetchBtn" onclick="fetchCMP()">GET CMP</button>
+  </div>
+
+  <!-- Exchange toggle -->
+  <div class="exchange-row">
+    <button class="exch-btn active" id="btnNSE" onclick="setExchange('NS')">NSE</button>
+    <button class="exch-btn" id="btnBSE" onclick="setExchange('BO')">BSE</button>
+  </div>
+
+  <!-- Result -->
+  <div id="resultCard"></div>
+  <div id="errorCard"></div>
+
+  <!-- Watchlist -->
+  <div class="section-header">
+    <span class="section-title">Watchlist</span>
+    <button class="add-btn" onclick="addToWatchlist()">+ Add current</button>
+  </div>
+
+  <div class="watchlist-grid" id="watchlistGrid"></div>
+
+  <button class="refresh-all-btn" onclick="refreshAll()">&#8635; REFRESH ALL PRICES</button>
+
+</main>
+
+<footer>
+  Data via Yahoo Finance &nbsp;·&nbsp; <a href="https://github.com" target="_blank">GitHub Pages</a> &nbsp;·&nbsp; Prices delayed ~15 min &nbsp;·&nbsp; Not financial advice
+</footer>
+
+<script>
+  const PROXY = 'https://api.allorigins.win/get?url=';
+  let exchange = 'NS';
+  let lastResult = null;
+
+  const defaultWatchlist = [
+    { symbol: 'TCS',       name: 'Tata Consultancy',  exchange: 'NS' },
+    { symbol: 'INFY',      name: 'Infosys',            exchange: 'NS' },
+    { symbol: 'RELIANCE',  name: 'Reliance Industries',exchange: 'NS' },
+    { symbol: 'HDFCBANK',  name: 'HDFC Bank',          exchange: 'NS' },
+    { symbol: 'WIPRO',     name: 'Wipro',              exchange: 'NS' },
+    { symbol: 'TATAMOTORS',name: 'Tata Motors',        exchange: 'NS' },
+  ];
+
+  let watchlist = JSON.parse(localStorage.getItem('sw_watchlist') || 'null') || defaultWatchlist;
+
+  function setExchange(ex) {
+    exchange = ex;
+    document.getElementById('btnNSE').classList.toggle('active', ex === 'NS');
+    document.getElementById('btnBSE').classList.toggle('active', ex === 'BO');
+  }
+
+  function saveWatchlist() {
+    localStorage.setItem('sw_watchlist', JSON.stringify(watchlist));
+  }
+
+  async function fetchQuote(symbol, ex) {
+    const ticker = encodeURIComponent(`${symbol}.${ex}`);
+    const yahooURL = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=1d`;
+    const proxyURL = PROXY + encodeURIComponent(yahooURL);
+    const res = await fetch(proxyURL);
+    if (!res.ok) throw new Error('Proxy error ' + res.status);
+    const outer = await res.json();
+    const data = JSON.parse(outer.contents);
+    const meta = data?.chart?.result?.[0]?.meta;
+    if (!meta) throw new Error('Symbol not found or market closed');
+    return {
+      symbol: symbol.toUpperCase(),
+      exchange: ex === 'NS' ? 'NSE' : 'BSE',
+      name: meta.longName || meta.shortName || symbol,
+      price: meta.regularMarketPrice,
+      prev: meta.chartPreviousClose || meta.previousClose,
+      open: meta.regularMarketOpen,
+      high: meta.regularMarketDayHigh,
+      low: meta.regularMarketDayLow,
+      volume: meta.regularMarketVolume,
+      currency: meta.currency || 'INR',
+    };
+  }
+
+  function fmt(n) {
+    if (n == null) return '—';
+    return '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtVol(n) {
+    if (n == null) return '—';
+    if (n >= 1e7) return (n / 1e7).toFixed(2) + ' Cr';
+    if (n >= 1e5) return (n / 1e5).toFixed(2) + ' L';
+    return n.toLocaleString('en-IN');
+  }
+
+  function changeInfo(price, prev) {
+    if (!prev) return { abs: null, pct: null, dir: 'neutral' };
+    const abs = price - prev;
+    const pct = (abs / prev) * 100;
+    return { abs, pct, dir: abs >= 0 ? 'up' : 'down' };
+  }
+
+  async function fetchCMP() {
+    const raw = document.getElementById('symbolInput').value.trim().toUpperCase();
+    if (!raw) return;
+    const btn = document.getElementById('fetchBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>FETCHING';
+    document.getElementById('errorCard').classList.remove('visible');
+    document.getElementById('resultCard').classList.remove('visible');
+
+    try {
+      const q = await fetchQuote(raw, exchange);
+      lastResult = q;
+      showResult(q);
+    } catch (e) {
+      showError(e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'GET CMP';
+    }
+  }
+
+  function showResult(q) {
+    const ch = changeInfo(q.price, q.prev);
+    const chStr = ch.abs != null
+      ? `${ch.dir === 'up' ? '+' : ''}${ch.abs.toFixed(2)} (${ch.dir === 'up' ? '+' : ''}${ch.pct.toFixed(2)}%)`
+      : '—';
+    const now = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    document.getElementById('resultCard').innerHTML = `
+      <div class="result-top">
+        <div>
+          <div class="result-ticker">${q.symbol}</div>
+          <div class="result-name">${q.name}</div>
+        </div>
+        <div class="result-exchange">${q.exchange}</div>
+      </div>
+      <div class="result-price-row">
+        <span class="result-price">${fmt(q.price)}</span>
+        ${ch.abs != null ? `<span class="result-change ${ch.dir}">${chStr}</span>` : ''}
+      </div>
+      <div class="result-meta">
+        <div class="meta-item"><div class="meta-label">OPEN</div><div class="meta-val">${fmt(q.open)}</div></div>
+        <div class="meta-item"><div class="meta-label">PREV CLOSE</div><div class="meta-val">${fmt(q.prev)}</div></div>
+        <div class="meta-item"><div class="meta-label">DAY HIGH</div><div class="meta-val">${fmt(q.high)}</div></div>
+        <div class="meta-item"><div class="meta-label">DAY LOW</div><div class="meta-val">${fmt(q.low)}</div></div>
+        <div class="meta-item"><div class="meta-label">VOLUME</div><div class="meta-val">${fmtVol(q.volume)}</div></div>
+      </div>
+      <div class="result-timestamp">Last fetched: ${now} IST</div>
+    `;
+    document.getElementById('resultCard').classList.add('visible');
+  }
+
+  function showError(msg) {
+    document.getElementById('errorCard').textContent = '⚠ ' + msg + ' — Check the symbol and try again.';
+    document.getElementById('errorCard').classList.add('visible');
+  }
+
+  function addToWatchlist() {
+    if (!lastResult) {
+      alert('Fetch a stock price first, then add it.');
+      return;
+    }
+    const ex = lastResult.exchange === 'NSE' ? 'NS' : 'BO';
+    if (watchlist.find(w => w.symbol === lastResult.symbol && w.exchange === ex)) {
+      alert(lastResult.symbol + ' is already in your watchlist.');
+      return;
+    }
+    watchlist.push({ symbol: lastResult.symbol, name: lastResult.name, exchange: ex });
+    saveWatchlist();
+    renderWatchlist();
+  }
+
+  function removeFromWatchlist(idx) {
+    watchlist.splice(idx, 1);
+    saveWatchlist();
+    renderWatchlist();
+  }
+
+  function renderWatchlist() {
+    const grid = document.getElementById('watchlistGrid');
+    grid.innerHTML = watchlist.map((w, i) => `
+      <div class="wl-card" id="wlcard-${i}" onclick="clickWatchlistCard(${i})">
+        <button class="wl-remove" onclick="event.stopPropagation(); removeFromWatchlist(${i})" title="Remove">✕</button>
+        <div class="wl-ticker">${w.symbol}</div>
+        <div class="wl-name">${w.name}</div>
+        <div class="wl-price placeholder" id="wlprice-${i}">Tap to fetch</div>
+        <div class="wl-change neutral" id="wlchange-${i}"></div>
+      </div>
+    `).join('');
+  }
+
+  async function clickWatchlistCard(idx) {
+    const w = watchlist[idx];
+    document.getElementById('symbolInput').value = w.symbol;
+    setExchange(w.exchange);
+    const card = document.getElementById('wlcard-' + idx);
+    card.classList.add('loading');
+    try {
+      const q = await fetchQuote(w.symbol, w.exchange);
+      lastResult = q;
+      showResult(q);
+      const ch = changeInfo(q.price, q.prev);
+      const priceEl = document.getElementById('wlprice-' + idx);
+      const changeEl = document.getElementById('wlchange-' + idx);
+      priceEl.textContent = fmt(q.price);
+      priceEl.classList.remove('placeholder');
+      if (ch.abs != null) {
+        changeEl.textContent = `${ch.dir === 'up' ? '+' : ''}${ch.pct.toFixed(2)}%`;
+        changeEl.className = `wl-change ${ch.dir}`;
+      }
+    } catch (e) {
+      showError(e.message);
+    } finally {
+      card.classList.remove('loading');
+    }
+  }
+
+  async function refreshAll() {
+    const btn = document.querySelector('.refresh-all-btn');
+    btn.textContent = '⏳ REFRESHING...';
+    btn.disabled = true;
+    for (let i = 0; i < watchlist.length; i++) {
+      try {
+        const w = watchlist[i];
+        const q = await fetchQuote(w.symbol, w.exchange);
+        const ch = changeInfo(q.price, q.prev);
+        const priceEl = document.getElementById('wlprice-' + i);
+        const changeEl = document.getElementById('wlchange-' + i);
+        if (priceEl) {
+          priceEl.textContent = fmt(q.price);
+          priceEl.classList.remove('placeholder');
+        }
+        if (changeEl && ch.abs != null) {
+          changeEl.textContent = `${ch.dir === 'up' ? '+' : ''}${ch.pct.toFixed(2)}%`;
+          changeEl.className = `wl-change ${ch.dir}`;
+        }
+      } catch {}
+      await new Promise(r => setTimeout(r, 400));
+    }
+    btn.textContent = '✓ ALL UPDATED';
+    btn.disabled = false;
+    setTimeout(() => { btn.textContent = '↻ REFRESH ALL PRICES'; }, 2000);
+  }
+
+  document.getElementById('symbolInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') fetchCMP();
+  });
+
+  function updateMarketStatus() {
+    const now = new Date();
+    const ist = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    const h = ist.getHours(), m = ist.getMinutes(), day = ist.getDay();
+    const open = (h > 9 || (h === 9 && m >= 15)) && (h < 15 || (h === 15 && m <= 30));
+    const weekday = day >= 1 && day <= 5;
+    const label = document.getElementById('marketLabel');
+    const dot = document.querySelector('.status-dot');
+    if (weekday && open) {
+      label.textContent = 'MARKET OPEN';
+      dot.style.background = 'var(--up)';
+    } else {
+      label.textContent = 'MARKET CLOSED';
+      dot.style.background = 'var(--muted)';
+      dot.style.animation = 'none';
+    }
+  }
+
+  renderWatchlist();
+  updateMarketStatus();
+</script>
+</body>
+</html>
